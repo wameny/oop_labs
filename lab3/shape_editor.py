@@ -1,12 +1,11 @@
 from editor import PointEditor, LineEditor, RectangleEditor, EllipseEditor
 
-MAX_SHAPES = 126
+MAX_SHAPES = 127
 
 class ShapeObjectsEditor:
     def __init__(self, canvas):
         self._canvas = canvas
-        self._shapes = [None] * MAX_SHAPES
-        self._count = 0
+        self._shapes = []
         self._editor = None
 
     def start_point_editor(self):
@@ -34,14 +33,13 @@ class ShapeObjectsEditor:
             self._editor.on_mouse_move(event)
 
     def add_shape(self, shape):
-        if self._count < MAX_SHAPES:
-            self._shapes[self._count] = shape
-            self._count += 1
+        if len(self._shapes) < MAX_SHAPES:
+            self._shapes.append(shape)
 
     def on_paint(self):
         self._canvas.delete("all")
-        for i in range(self._count):
-            self._shapes[i].show(self._canvas)
+        for shape in self._shapes:
+            shape.show(self._canvas)
 
     def shape_editor(self, editor_class, mode):
         self._editor = editor_class(self, self._canvas)

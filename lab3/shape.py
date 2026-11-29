@@ -36,11 +36,11 @@ class RectangleShape(Shape):
         super().__init__()
 
     def show(self, canvas):
-        canvas.create_rectangle(self._x1, self._y1, self._x2, self._y2, outline="black", fill='#00ffff')
+        canvas.create_rectangle(self._x1, self._y1, self._x2, self._y2, outline="black", fill='#ff00ff')
 
 class EllipseShape(Shape):
     def __init__(self):
         super().__init__()
 
     def show(self, canvas):
-        canvas.create_oval(self._x1, self._y1, self._x2, self._y2, outline="black", fill="white")
+        canvas.create_oval(self._x1, self._y1, self._x2, self._y2, outline="black", fill="")

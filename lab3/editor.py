@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from shape import PointShape, LineShape, RectangleShape, EllipseShape 
+from shape import PointShape, LineShape, RectangleShape, EllipseShape
 
 class Editor(ABC):
     @abstractmethod
@@ -28,7 +28,7 @@ class ShapeEditor(Editor):
         self._x2 = 0
         self._y2 = 0
 
-        self._rubber = None 
+        self._rubber = None
 
     def on_paint(self):
         self._owner.on_paint()
@@ -36,6 +36,14 @@ class ShapeEditor(Editor):
     def _save_shape(self, shape):
         self._owner.add_shape(shape)
         self.on_paint()
+
+    def _opposite_corner(self):
+        return 2 * self._x1 - self._x2, 2 * self._y1 - self._y2
+
+    def _clear_rubber(self):
+        if self._rubber is not None:
+            self._canvas.delete(self._rubber)
+            self._rubber = None
 
     def on_lb_down(self, event):
         self._x1 = event.x
@@ -56,18 +64,14 @@ class LineEditor(ShapeEditor):
         self._x2 = event.x
         self._y2 = event.y
 
-        if self._rubber is not None:
-            self._canvas.delete(self._rubber)
+        self._clear_rubber()
+        self._rubber = self._canvas.create_line(self._x1, self._y1, self._x2, self._y2, fill="black", dash=(4, 4))
 
-        self._rubber = self._canvas.create_line(self._x1, self._y1, self._x2, self._y2, fill="blue")
-    
     def on_lb_up(self, event):
         self._x2 = event.x
         self._y2 = event.y
 
-        if self._rubber is not None:
-            self._canvas.delete(self._rubber)
-            self._rubber = None
+        self._clear_rubber()
 
         shape = LineShape()
         shape.set(self._x1, self._y1, self._x2, self._y2)
@@ -77,48 +81,36 @@ class RectangleEditor(ShapeEditor):
     def on_mouse_move(self, event):
         self._x2 = event.x
         self._y2 = event.y
-        
-        if self._rubber is not None:
-            self._canvas.delete(self._rubber)
-        
-        self._rubber = self._canvas.create_rectangle(self._x1, self._y1, self._x2, self._y2, outline="blue")
+        x_opp, y_opp = self._opposite_corner()
+
+        self._clear_rubber()
+        self._rubber = self._canvas.create_rectangle(x_opp, y_opp, self._x2, self._y2, outline="black", dash=(4, 4))
 
     def on_lb_up(self, event):
         self._x2 = event.x
         self._y2 = event.y
-    
-        if self._rubber is not None:
-            self._canvas.delete(self._rubber)
-            self._rubber = None
-    
+        x_opp, y_opp = self._opposite_corner()
+
+        self._clear_rubber()
+
         shape = RectangleShape()
-        shape.set(self._x1, self._y1, self._x2, self._y2)
+        shape.set(x_opp, y_opp, self._x2, self._y2)
         self._save_shape(shape)
 
 class EllipseEditor(ShapeEditor):
-    def _opposite_corner(self):
-        return 2 * self._x1 - self._x2, 2 * self._y1 - self._y2
-
     def on_mouse_move(self, event):
         self._x2 = event.x
         self._y2 = event.y
 
-        x_opp, y_opp = self._opposite_corner()
-
-        if self._rubber is not None:
-            self._canvas.delete(self._rubber)
-
-        self._rubber = self._canvas.create_oval(x_opp, y_opp, self._x2, self._y2, outline="blue")
+        self._clear_rubber()
+        self._rubber = self._canvas.create_oval(self._x1, self._y1, self._x2, self._y2, outline="black", dash=(4, 4))
 
     def on_lb_up(self, event):
         self._x2 = event.x
         self._y2 = event.y
-        x_opp, y_opp = self._opposite_corner()
-        
-        if self._rubber is not None:
-            self._canvas.delete(self._rubber)
-            self._rubber = None
+
+        self._clear_rubber()
 
         shape = EllipseShape()
-        shape.set(x_opp, y_opp, self._x2, self._y2)
+        shape.set(self._x1, self._y1, self._x2, self._y2)
         self._save_shape(shape)
