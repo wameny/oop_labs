@@ -92,12 +92,11 @@ class RectangleEditor(ShapeEditor):
     def on_lb_up(self, event):
         self._x2 = event.x
         self._y2 = event.y
-        x_opp, y_opp = self._opposite_corner()
 
         self._clear_rubber()
 
         shape = RectangleShape()
-        shape.set(x_opp, y_opp, self._x2, self._y2)
+        shape.set(self._x1, self._y1, self._x2, self._y2)
         self._save_shape(shape)
 
 class EllipseEditor(ShapeEditor):

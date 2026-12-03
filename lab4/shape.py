@@ -14,5 +14,8 @@ class Shape(ABC):
         self._y2 = y2
 
     @abstractmethod
-    def show(self, canvas):
+    def show(self, canvas, rubber=False):
         pass
+
+    def _rubber_options(self, rubber):
+        return {"dash": (4, 4), "tags": "rubber"} if rubber else {}

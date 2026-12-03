@@ -4,5 +4,5 @@ class LineShape(Shape):
     def __init__(self):
             super().__init__()
     
-    def show(self, canvas):
-        canvas.create_line(self._x1, self._y1, self._x2, self._y2, fill="black")
+    def show(self, canvas, rubber=False):
+        canvas.create_line(self._x1, self._y1, self._x2, self._y2, fill="black", **self._rubber_options(rubber))
