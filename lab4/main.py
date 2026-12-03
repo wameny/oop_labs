@@ -1,7 +1,11 @@
 import tkinter as tk
 from tkinter import messagebox
-from shape_editor import ShapeObjectsEditor
+from my_editor import MyEditor
 from toolbar import Toolbar
+from point_shape import PointShape
+from line_shape import LineShape
+from rectangle_shape import RectangleShape
+from ellipse_shape import EllipseShape
 
 class Main:
     def __init__(self, root):
@@ -15,17 +19,17 @@ class Main:
         self.canvas = tk.Canvas(root, width=800, height=600, bg="white")
         self.canvas.pack(fill=tk.BOTH, expand=True)
 
-        self.editor = ShapeObjectsEditor(self.canvas)
+        self.editor = None
 
-        self.canvas.bind("<Button-1>", self.editor.on_lb_down)
-        self.canvas.bind("<B1-Motion>", self.editor.on_mouse_move)
-        self.canvas.bind("<ButtonRelease-1>", self.editor.on_lb_up)
+        self.canvas.bind("<Button-1>", self.on_lb_down)
+        self.canvas.bind("<B1-Motion>", self.on_mouse_move)
+        self.canvas.bind("<ButtonRelease-1>", self.on_lb_up)
 
         menu = tk.Menu(root)
         root.config(menu=menu)
 
         file_menu = tk.Menu(menu, tearoff=0)
-        file_menu.add_command(label="Вихід", command=root.destroy)
+        file_menu.add_command(label="Вихід", command=self.on_exit)
         menu.add_cascade(label="Файл", menu=file_menu)
 
         object_menu = tk.Menu(menu, tearoff=0)
@@ -36,7 +40,7 @@ class Main:
         menu.add_cascade(label='Об`єкти', menu=object_menu)
 
         info_menu = tk.Menu(menu, tearoff=0)
-        info_menu.add_command(label='Про програму', command=lambda: messagebox.showinfo("Про програму", "Лабораторна робота 3"))
+        info_menu.add_command(label='Про програму', command=lambda: messagebox.showinfo("Про програму", "Лабораторна робота 4"))
         menu.add_cascade(label='Довідка', menu=info_menu)
 
         self.toolbar.add_button('point', 'point.png', 'Крапка', self.on_point)
@@ -44,25 +48,48 @@ class Main:
         self.toolbar.add_button('rect', 'rectangle.png', 'Прямокутник', self.on_rectangle)
         self.toolbar.add_button('ellipse', 'ellipse.png', 'Еліпс', self.on_ellipse)
 
+    def on_lb_down(self, event):
+        if self.editor:
+            self.editor.on_lb_down(event)
+
+    def on_mouse_move(self, event):
+        if self.editor:
+            self.editor.on_mouse_move(event)
+
+    def on_lb_up(self, event):
+        if self.editor:
+            self.editor.on_lb_up(event)
+
+    def start(self, shape):
+        if self.editor is None:
+            self.editor = MyEditor(self.canvas)
+        self.editor.start(shape)
+
     def on_point(self):
-        self.editor.start_point_editor()
+        self.start(PointShape())
         self.set_mode('point', 'Режим вводу крапок')
 
     def on_line(self):
-        self.editor.start_line_editor()
+        self.start(LineShape())
         self.set_mode('line', 'Режим вводу ліній')
 
     def on_rectangle(self):
-        self.editor.start_rectangle_editor()
+        self.start(RectangleShape())
         self.set_mode('rect', 'Режим вводу прямокутників')
 
     def on_ellipse(self):
-        self.editor.start_ellipse_editor()
+        self.start(EllipseShape())
         self.set_mode('ellipse', 'Режим вводу еліпсів')
 
     def set_mode(self, key, title):
         self.toolbar.set_active(key)
         self.root.title(title)
+
+    def on_exit(self):
+        if self.editor:
+            self.editor.close()
+            self.editor = None
+        self.root.destroy()
 
 if __name__ == '__main__':
     root = tk.Tk()
