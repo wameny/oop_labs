@@ -1,5 +1,8 @@
 from abc import ABC, abstractmethod
-from shape import PointShape, LineShape, RectangleShape, EllipseShape
+from point_shape import PointShape
+from line_shape import LineShape
+from rectangle_shape import RectangleShape
+from ellipse_shape import EllipseShape
 
 class Editor(ABC):
     @abstractmethod

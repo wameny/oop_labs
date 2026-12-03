@@ -16,31 +16,3 @@ class Shape(ABC):
     @abstractmethod
     def show(self, canvas):
         pass
-
-class PointShape(Shape):
-    def __init__(self):
-        super().__init__()
-
-    def show(self, canvas):
-        canvas.create_oval(self._x1, self._y1, self._x1 + 2, self._y1 + 2, fill="black")
-
-class LineShape(Shape):
-    def __init__(self):
-            super().__init__()
-    
-    def show(self, canvas):
-        canvas.create_line(self._x1, self._y1, self._x2, self._y2, fill="black")
-
-class RectangleShape(Shape):
-    def __init__(self):
-        super().__init__()
-
-    def show(self, canvas):
-        canvas.create_rectangle(self._x1, self._y1, self._x2, self._y2, outline="black", fill='#ff00ff')
-
-class EllipseShape(Shape):
-    def __init__(self):
-        super().__init__()
-
-    def show(self, canvas):
-        canvas.create_oval(self._x1, self._y1, self._x2, self._y2, outline="black", fill="")
