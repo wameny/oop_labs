@@ -6,6 +6,7 @@ from point_shape import PointShape
 from line_shape import LineShape
 from rectangle_shape import RectangleShape
 from ellipse_shape import EllipseShape
+from line_oo_shape import LineOOShape
 
 class Main:
     def __init__(self, root):
@@ -37,6 +38,7 @@ class Main:
         object_menu.add_command(label='Лінія', command=self.on_line)
         object_menu.add_command(label='Прямокутник', command=self.on_rectangle)
         object_menu.add_command(label='Еліпс', command=self.on_ellipse)
+        object_menu.add_command(label='Лінія з кружечками', command=self.on_line_oo)
         menu.add_cascade(label='Об`єкти', menu=object_menu)
 
         info_menu = tk.Menu(menu, tearoff=0)
@@ -47,6 +49,7 @@ class Main:
         self.toolbar.add_button('line', 'line.png', 'Лінія', self.on_line)
         self.toolbar.add_button('rect', 'rectangle.png', 'Прямокутник', self.on_rectangle)
         self.toolbar.add_button('ellipse', 'ellipse.png', 'Еліпс', self.on_ellipse)
+        self.toolbar.add_button('lineoo', 'lineoo.png', 'Лінія з двома кружечками', self.on_line_oo)
 
     def on_lb_down(self, event):
         if self.editor:
@@ -80,6 +83,10 @@ class Main:
     def on_ellipse(self):
         self.start(EllipseShape())
         self.set_mode('ellipse', 'Режим вводу еліпсів')
+
+    def on_line_oo(self):
+        self.start(LineOOShape())
+        self.set_mode('line_oo', 'Режим вводу ліній з кружечками')
 
     def set_mode(self, key, title):
         self.toolbar.set_active(key)
