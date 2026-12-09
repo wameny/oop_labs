@@ -3,12 +3,26 @@ import copy
 MAX_SHAPES = 127
 
 class MyEditor:
-    def __init__(self, canvas):
-        self._canvas = canvas
+    _instance = None
+
+    def __init__(self):
+        if MyEditor._instance is not None:
+            raise RuntimeError("MyEditor є Singleton, використовуйте MyEditor.get_instance()")
+        self._canvas = None
         self._shapes = None
         self._shape = None
         self._x1 = 0
         self._y1 = 0
+        MyEditor._instance = self
+
+    @classmethod
+    def get_instance(cls):
+        if cls._instance is None:
+            cls._instance = cls()
+        return cls._instance
+
+    def set_canvas(self, canvas):
+        self._canvas = canvas
 
     def start(self, shape):
         self._shape = shape
