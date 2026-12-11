@@ -1,0 +1,41 @@
+import tkinter as tk
+from tkinter import ttk
+
+class MyTable:
+    COLUMNS = ("name", "x1", "y1", "x2", "y2")
+    HEADERS = ("Назва", "x1", "y1", "x2", "y2")
+
+    def __init__(self, parent, on_close=None):
+        self._on_close = on_close
+
+        self._window = tk.Toplevel(parent)
+        self._window.title("Таблиця фігур")
+        self._window.geometry("420x300")
+        self._window.protocol("WM_DELETE_WINDOW", self.close)
+
+        tk.Button(self._window, text="Close", command=self.close).pack(side=tk.BOTTOM, pady=4)
+
+        self._tree = ttk.Treeview(self._window, columns=self.COLUMNS, show="headings")
+        for col, head in zip(self.COLUMNS, self.HEADERS):
+            self._tree.heading(col, text=head)
+            self._tree.column(col, width=150 if col == "name" else 60, anchor="center")
+
+        scroll = ttk.Scrollbar(self._window, orient="vertical", command=self._tree.yview)
+        self._tree.configure(yscrollcommand=scroll.set)
+
+        self._tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scroll.pack(side=tk.RIGHT, fill=tk.Y)
+
+    def add(self, name, x1, y1, x2, y2):
+        item = self._tree.insert("", tk.END, values=(name, x1, y1, x2, y2))
+        self._tree.see(item)
+
+    def clear(self):
+        self._tree.delete(*self._tree.get_children())
+
+    def close(self):
+        if self._window is not None:
+            self._window.destroy()
+            self._window = None
+            if self._on_close:
+                self._on_close()

@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
 from my_editor import MyEditor
+from my_table import MyTable
 from toolbar import Toolbar
 from point_shape import PointShape
 from line_shape import LineShape
@@ -41,6 +42,9 @@ class Main:
 
         self.editor = MyEditor.get_instance()
         self.editor.set_canvas(self.canvas)
+        self.editor.set_on_shape_added(self.on_shape_added)
+
+        self.table = None
 
         self.canvas.bind("<Button-1>", self.on_lb_down)
         self.canvas.bind("<B1-Motion>", self.on_mouse_move)
@@ -61,6 +65,10 @@ class Main:
         object_menu.add_command(label='Лінія з кружечками', command=lambda: self.on_select_shape('line_oo'))
         object_menu.add_command(label='Куб', command=lambda: self.on_select_shape('cube'))
         menu.add_cascade(label='Об`єкти', menu=object_menu)
+
+        window_menu = tk.Menu(menu, tearoff=0)
+        window_menu.add_command(label="Таблиця об'єктів", command=self.on_toggle_table)
+        menu.add_cascade(label='Вікно', menu=window_menu)
 
         info_menu = tk.Menu(menu, tearoff=0)
         info_menu.add_command(label='Про програму', command=lambda: messagebox.showinfo("Про програму", "Лабораторна робота 5"))
@@ -95,7 +103,28 @@ class Main:
         self.toolbar.set_active(key)
         self.root.title(title)
 
+    def add_shape_to_table(self, shape):
+        x1, y1, x2, y2 = shape.get_coords()
+        self.table.add(shape.NAME, x1, y1, x2, y2)
+
+    def on_shape_added(self, shape):
+        if self.table is not None:
+            self.add_shape_to_table(shape)
+
+    def on_toggle_table(self):
+        if self.table is not None:
+            self.table.close()
+        else:
+            self.table = MyTable(self.root, on_close=self.on_table_closed)
+            for shape in self.editor.get_shapes():
+                self.add_shape_to_table(shape)
+
+    def on_table_closed(self):
+        self.table = None
+
     def on_exit(self):
+        if self.table is not None:
+            self.table.close()
         self.editor.close()
         self.root.destroy()
 

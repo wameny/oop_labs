@@ -13,16 +13,23 @@ class MyEditor:
         self._shape = None
         self._x1 = 0
         self._y1 = 0
+        self._on_shape_added = None
         MyEditor._instance = self
 
     @classmethod
     def get_instance(cls):
         if cls._instance is None:
-            cls._instance = cls()
+            cls()
         return cls._instance
 
     def set_canvas(self, canvas):
         self._canvas = canvas
+
+    def set_on_shape_added(self, callback):
+        self._on_shape_added = callback
+
+    def get_shapes(self):
+        return list(self._shapes) if self._shapes else []
 
     def start(self, shape):
         self._shape = shape
@@ -43,14 +50,19 @@ class MyEditor:
             return
         self._canvas.delete("rubber")
         self._shape.set(self._x1, self._y1, event.x, event.y)
-        self._add_shape(copy.copy(self._shape))
+        new_shape = copy.copy(self._shape)
+        added = self._add_shape(new_shape)
         self.on_paint()
+        if added and self._on_shape_added:
+            self._on_shape_added(new_shape)
 
     def _add_shape(self, shape):
         if self._shapes is None:
             self._shapes = []
         if len(self._shapes) < MAX_SHAPES:
             self._shapes.append(shape)
+            return True
+        return False
 
     def on_paint(self):
         self._canvas.delete("all")
