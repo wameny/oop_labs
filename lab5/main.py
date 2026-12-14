@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import messagebox
 from my_editor import MyEditor
 from my_table import MyTable
+from shape_file import save_shape
 from toolbar import Toolbar
 from point_shape import PointShape
 from line_shape import LineShape
@@ -108,6 +109,10 @@ class Main:
         self.table.add(shape.NAME, x1, y1, x2, y2)
 
     def on_shape_added(self, shape):
+        try:
+            save_shape(shape)
+        except OSError as e:
+            messagebox.showerror("Помилка запису", str(e))
         if self.table is not None:
             self.add_shape_to_table(shape)
 
