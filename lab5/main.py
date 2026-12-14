@@ -148,12 +148,18 @@ class Main:
         if self.table is not None:
             self.table.close()
         else:
-            self.table = MyTable(self.root, on_close=self.on_table_closed)
+            self.table = MyTable(self.root,
+                                 on_close=self.on_table_closed,
+                                 on_select=self.on_table_select)
             for shape in self.editor.get_shapes():
                 self.add_shape_to_table(shape)
 
+    def on_table_select(self, index):
+        self.editor.highlight(index)
+
     def on_table_closed(self):
         self.table = None
+        self.editor.highlight(None)
 
     def on_exit(self):
         if self.table is not None:

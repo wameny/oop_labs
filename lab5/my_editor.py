@@ -1,6 +1,7 @@
 import copy
 
 MAX_SHAPES = 127
+HIGHLIGHT_COLOR = "red"
 
 class MyEditor:
     _instance = None
@@ -11,6 +12,7 @@ class MyEditor:
         self._canvas = None
         self._shapes = None
         self._shape = None
+        self._selected = None
         self._x1 = 0
         self._y1 = 0
         self._on_shape_added = None
@@ -33,8 +35,15 @@ class MyEditor:
 
     def set_shapes(self, shapes):
         self._shapes = list(shapes)[:MAX_SHAPES]
+        self._selected = None
         self.on_paint()
         return list(self._shapes)
+
+    def highlight(self, index):
+        if index is not None and not (self._shapes and 0 <= index < len(self._shapes)):
+            index = None
+        self._selected = index
+        self.on_paint()
 
     def start(self, shape):
         self._shape = shape
@@ -71,10 +80,24 @@ class MyEditor:
 
     def on_paint(self):
         self._canvas.delete("all")
-        if self._shapes:
-            for shape in self._shapes:
+        if not self._shapes:
+            return
+        for i, shape in enumerate(self._shapes):
+            if i == self._selected:
+                before = set(self._canvas.find_all())
                 shape.show(self._canvas)
+                for item in set(self._canvas.find_all()) - before:
+                    self._highlight_item(item)
+            else:
+                shape.show(self._canvas)
+
+    def _highlight_item(self, item):
+        if self._canvas.type(item) == "line":
+            self._canvas.itemconfigure(item, fill=HIGHLIGHT_COLOR, width=3)
+        else:
+            self._canvas.itemconfigure(item, outline=HIGHLIGHT_COLOR, width=3)
 
     def close(self):
         self._shapes = None
         self._shape = None
+        self._selected = None
