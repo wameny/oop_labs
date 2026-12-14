@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import messagebox
 from my_editor import MyEditor
 from my_table import MyTable
-from shape_file import save_shape
+from shape_file import save_shape, load_shapes
 from toolbar import Toolbar
 from point_shape import PointShape
 from line_shape import LineShape
@@ -55,6 +55,8 @@ class Main:
         root.config(menu=menu)
 
         file_menu = tk.Menu(menu, tearoff=0)
+        file_menu.add_command(label="Завантажити з файлу", command=self.on_load)
+        file_menu.add_separator()
         file_menu.add_command(label="Вихід", command=self.on_exit)
         menu.add_cascade(label="Файл", menu=file_menu)
 
@@ -115,6 +117,32 @@ class Main:
             messagebox.showerror("Помилка запису", str(e))
         if self.table is not None:
             self.add_shape_to_table(shape)
+
+    def on_load(self):
+        registry = {cls.__name__: cls for cls in SHAPE_CLASSES.values()}
+        try:
+            shapes, skipped = load_shapes(registry)
+        except FileNotFoundError:
+            messagebox.showinfo("Завантаження", "Файл ще не створено: спочатку намалюйте фігури.")
+            return
+        except OSError as e:
+            messagebox.showerror("Помилка читання", str(e))
+            return
+
+        loaded = self.editor.set_shapes(shapes)
+
+        if self.table is not None:
+            self.table.clear()
+            for shape in loaded:
+                self.add_shape_to_table(shape)
+
+        notes = []
+        if skipped:
+            notes.append(f"Пропущено пошкоджених рядків: {skipped}.")
+        if len(loaded) < len(shapes):
+            notes.append(f"Завантажено лише {len(loaded)} з {len(shapes)} (ліміт фігур).")
+        if notes:
+            messagebox.showwarning("Завантаження", "\n".join(notes))
 
     def on_toggle_table(self):
         if self.table is not None:

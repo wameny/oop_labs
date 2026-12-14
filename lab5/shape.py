@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 
 class Shape(ABC):
-    NAME = 'Фігура'
-
+    NAME = "Фігура"
+    
     def __init__(self):
         self._x1 = 0
         self._y1 = 0
@@ -10,6 +10,9 @@ class Shape(ABC):
         self._y2 = 0
 
     def set(self, x1, y1, x2, y2):
+        self.set_coords(x1, y1, x2, y2)
+
+    def set_coords(self, x1, y1, x2, y2):
         self._x1 = x1
         self._y1 = y1
         self._x2 = x2

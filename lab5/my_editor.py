@@ -31,6 +31,11 @@ class MyEditor:
     def get_shapes(self):
         return list(self._shapes) if self._shapes else []
 
+    def set_shapes(self, shapes):
+        self._shapes = list(shapes)[:MAX_SHAPES]
+        self.on_paint()
+        return list(self._shapes)
+
     def start(self, shape):
         self._shape = shape
 
