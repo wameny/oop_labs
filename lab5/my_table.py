@@ -18,7 +18,7 @@ class MyTable:
         buttons = tk.Frame(self._window)
         buttons.pack(side=tk.BOTTOM, pady=4)
         tk.Button(buttons, text="Видалити", command=self._handle_delete).pack(side=tk.LEFT, padx=4)
-        tk.Button(buttons, text="Close", command=self.close).pack(side=tk.LEFT, padx=4)
+        tk.Button(buttons, text="Закрити", command=self.close).pack(side=tk.LEFT, padx=4)
 
         self._tree = ttk.Treeview(self._window, columns=self.COLUMNS,
                                   show="headings", selectmode="browse")

@@ -118,6 +118,11 @@ class Main:
         x1, y1, x2, y2 = shape.get_coords()
         self.table.add(shape.NAME, x1, y1, x2, y2)
 
+    def fill_table(self):
+        self.table.clear()
+        for shape in self.editor.get_shapes():
+            self.add_shape_to_table(shape)
+
     def sync_working_file(self):
         try:
             save_all(self.editor.get_shapes())
@@ -150,7 +155,9 @@ class Main:
             messagebox.showerror("Помилка запису", str(e))
 
     def load_from_file(self, filename):
-        registry = {cls.__name__: cls for cls in SHAPE_CLASSES.values()}
+        registry = {}
+        for cls in SHAPE_CLASSES.values():
+            registry[cls.__name__] = cls
         try:
             shapes, skipped = load_shapes(registry, filename)
         except (OSError, UnicodeDecodeError) as e:
@@ -161,32 +168,22 @@ class Main:
             messagebox.showerror("Завантаження", "Файл не схожий на файл з фігурами.")
             return False
 
-        loaded = self.editor.set_shapes(shapes)
+        self.editor.set_shapes(shapes) 
 
         if self.table is not None:
-            self.table.clear()
-            for shape in loaded:
-                self.add_shape_to_table(shape)
+            self.fill_table()
 
-        notes = []
         if skipped:
-            notes.append(f"Пропущено пошкоджених рядків: {skipped}.")
-        if len(loaded) < len(shapes):
-            notes.append(f"Завантажено лише {len(loaded)} з {len(shapes)} (ліміт фігур).")
-        if notes:
-            messagebox.showwarning("Завантаження", "\n".join(notes))
+            messagebox.showwarning("Завантаження", "У файлі були пошкоджені рядки.")
         return True
 
     def on_toggle_table(self):
-        if self.table is not None:
+        if self.table:
             self.table.close()
         else:
-            self.table = MyTable(self.root,
-                                 on_close=self.on_table_closed,
-                                 on_select=self.on_table_select,
-                                 on_delete=self.on_table_delete)
-            for shape in self.editor.get_shapes():
-                self.add_shape_to_table(shape)
+            self.table = MyTable(self.root, self.on_table_closed,
+                                self.on_table_select, self.on_table_delete)
+            self.fill_table()
 
     def on_table_select(self, index):
         self.editor.highlight(index)

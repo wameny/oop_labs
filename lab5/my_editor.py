@@ -8,7 +8,7 @@ class MyEditor:
 
     def __init__(self):
         if MyEditor._instance is not None:
-            raise RuntimeError("MyEditor є Singleton, використовуйте MyEditor.get_instance()")
+            raise RuntimeError("Використовуйте MyEditor.get_instance()")
         self._canvas = None
         self._shapes = None
         self._shape = None
