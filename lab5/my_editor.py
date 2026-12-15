@@ -39,6 +39,14 @@ class MyEditor:
         self.on_paint()
         return list(self._shapes)
 
+    def remove_shape(self, index):
+        if not (self._shapes and 0 <= index < len(self._shapes)):
+            return False
+        del self._shapes[index]
+        self._selected = None
+        self.on_paint()
+        return True
+
     def highlight(self, index):
         if index is not None and not (self._shapes and 0 <= index < len(self._shapes)):
             index = None

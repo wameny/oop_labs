@@ -1,0 +1,7 @@
+LineShape	64	46	81	96
+LineShape	100	46	97	82
+LineShape	36	104	93	160
+LineShape	94	159	193	54
+PointShape	210	96	206	95
+PointShape	230	167	230	168
+PointShape	253	228	254	230

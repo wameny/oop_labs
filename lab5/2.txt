@@ -1,0 +1,2 @@
+RectangleShape	367	71	395	215
+RectangleShape	236	75	268	193

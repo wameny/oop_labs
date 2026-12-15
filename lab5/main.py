@@ -1,8 +1,8 @@
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, filedialog
 from my_editor import MyEditor
 from my_table import MyTable
-from shape_file import save_shape, load_shapes
+from shape_file import reset_file, save_shape, save_all, load_shapes
 from toolbar import Toolbar
 from point_shape import PointShape
 from line_shape import LineShape
@@ -29,6 +29,8 @@ SHAPE_CLASSES = {
     'cube': CubeShape,
 }
 
+FILE_TYPES = [("Текстові файли", "*.txt"), ("Усі файли", "*.*")]
+
 class Main:
     def __init__(self, root):
         self.root = root
@@ -47,6 +49,11 @@ class Main:
 
         self.table = None
 
+        try:
+            reset_file()
+        except OSError as e:
+            messagebox.showerror("Помилка файлу", str(e))
+
         self.canvas.bind("<Button-1>", self.on_lb_down)
         self.canvas.bind("<B1-Motion>", self.on_mouse_move)
         self.canvas.bind("<ButtonRelease-1>", self.on_lb_up)
@@ -55,7 +62,8 @@ class Main:
         root.config(menu=menu)
 
         file_menu = tk.Menu(menu, tearoff=0)
-        file_menu.add_command(label="Завантажити з файлу", command=self.on_load)
+        file_menu.add_command(label="Відкрити...", command=self.on_open)
+        file_menu.add_command(label="Зберегти як...", command=self.on_save_as)
         file_menu.add_separator()
         file_menu.add_command(label="Вихід", command=self.on_exit)
         menu.add_cascade(label="Файл", menu=file_menu)
@@ -110,6 +118,12 @@ class Main:
         x1, y1, x2, y2 = shape.get_coords()
         self.table.add(shape.NAME, x1, y1, x2, y2)
 
+    def sync_working_file(self):
+        try:
+            save_all(self.editor.get_shapes())
+        except OSError as e:
+            messagebox.showerror("Помилка запису", str(e))
+
     def on_shape_added(self, shape):
         try:
             save_shape(shape)
@@ -118,16 +132,34 @@ class Main:
         if self.table is not None:
             self.add_shape_to_table(shape)
 
-    def on_load(self):
+    def on_open(self):
+        path = filedialog.askopenfilename(title="Відкрити файл фігур", filetypes=FILE_TYPES)
+        if not path:
+            return
+        if self.load_from_file(path):
+            self.sync_working_file()
+
+    def on_save_as(self):
+        path = filedialog.asksaveasfilename(title="Зберегти як", defaultextension=".txt",
+                                            filetypes=FILE_TYPES)
+        if not path:
+            return
+        try:
+            save_all(self.editor.get_shapes(), path)
+        except OSError as e:
+            messagebox.showerror("Помилка запису", str(e))
+
+    def load_from_file(self, filename):
         registry = {cls.__name__: cls for cls in SHAPE_CLASSES.values()}
         try:
-            shapes, skipped = load_shapes(registry)
-        except FileNotFoundError:
-            messagebox.showinfo("Завантаження", "Файл ще не створено: спочатку намалюйте фігури.")
-            return
-        except OSError as e:
+            shapes, skipped = load_shapes(registry, filename)
+        except (OSError, UnicodeDecodeError) as e:
             messagebox.showerror("Помилка читання", str(e))
-            return
+            return False
+
+        if skipped and not shapes:
+            messagebox.showerror("Завантаження", "Файл не схожий на файл з фігурами.")
+            return False
 
         loaded = self.editor.set_shapes(shapes)
 
@@ -143,6 +175,7 @@ class Main:
             notes.append(f"Завантажено лише {len(loaded)} з {len(shapes)} (ліміт фігур).")
         if notes:
             messagebox.showwarning("Завантаження", "\n".join(notes))
+        return True
 
     def on_toggle_table(self):
         if self.table is not None:
@@ -150,12 +183,20 @@ class Main:
         else:
             self.table = MyTable(self.root,
                                  on_close=self.on_table_closed,
-                                 on_select=self.on_table_select)
+                                 on_select=self.on_table_select,
+                                 on_delete=self.on_table_delete)
             for shape in self.editor.get_shapes():
                 self.add_shape_to_table(shape)
 
     def on_table_select(self, index):
         self.editor.highlight(index)
+
+    def on_table_delete(self, index):
+        if not self.editor.remove_shape(index):
+            return
+        if self.table is not None:
+            self.table.remove(index)
+        self.sync_working_file()
 
     def on_table_closed(self):
         self.table = None

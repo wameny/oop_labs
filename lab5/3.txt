@@ -1,0 +1,1 @@
+EllipseShape	165	102	311	246

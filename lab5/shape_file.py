@@ -2,10 +2,22 @@ import os
 
 FILENAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shapes.txt")
 
-def save_shape(shape, filename=FILENAME):
+def _format(shape):
     x1, y1, x2, y2 = shape.get_coords()
+    return f"{type(shape).__name__}\t{x1}\t{y1}\t{x2}\t{y2}\n"
+
+def reset_file(filename=FILENAME):
+    with open(filename, "w", encoding="utf-8"):
+        pass
+
+def save_shape(shape, filename=FILENAME):
     with open(filename, "a", encoding="utf-8") as f:
-        f.write(f"{type(shape).__name__}\t{x1}\t{y1}\t{x2}\t{y2}\n")
+        f.write(_format(shape))
+
+def save_all(shapes, filename=FILENAME):
+    with open(filename, "w", encoding="utf-8") as f:
+        for shape in shapes:
+            f.write(_format(shape))
 
 def load_shapes(registry, filename=FILENAME):
     shapes = []
