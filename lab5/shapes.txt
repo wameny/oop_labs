@@ -1,0 +1,3 @@
+EllipseShape	141	97	226	212
+LineOOShape	359	60	418	208
+CubeShape	259	186	395	323
