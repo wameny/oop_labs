@@ -179,7 +179,7 @@ class App:
     def on_message(self, msg):
         t = msg.get("type")
         num = msg.get("from")
-        self.log(f"← отримано {msg}")
+        self.log(f" отримано {msg}")
         if t == "READY" and num in LAUNCH and self.state == LAUNCH[num]:
             self.set_state(KNOWN[num])
             self.send_params(num)
@@ -194,7 +194,7 @@ class App:
                 self.log("Роботу завершено")
                 self.set_state(St.IDLE)
                 self.enable_menu(True)
-                
+
     def on_close(self):
         for num in (2, 3):
             send(num, {"type": "QUIT"})
